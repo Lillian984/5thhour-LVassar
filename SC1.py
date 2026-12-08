@@ -40,6 +40,6 @@ Enemies = {
         "Damage": 470,
         "Health" : 722,
         "Weakness" : "Wind"
-}
+},
 }
 
