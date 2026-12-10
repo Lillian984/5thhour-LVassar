@@ -89,22 +89,20 @@ enemyDict = {
 you = "You are Astarion! Beat the enemy to beat the level! Good Luck!"
 print(you)
 
-u = "Your Roll"
-print(u)
+heroInit = random.randint(1,20) +(partyDict[ "Astarion" ][ "Init"])
+enemyInit = random.randint(1,20) + (enemyDict[ "Goblin" ][ "Init"])
 
-d20 = random.randint(1, 20)
-m = (partyDict[ "Astarion" ][ "Init"] + d20)
-print(m)
+print("Astarion Initiative:", heroInit)
+print("Goblin Initiative:", enemyInit)
 
-en = "Your Enemy's roll"
-print(en)
-enr = (enemyDict["Goblin"][ "Init"] + d20)
-print(enr)
+# Determine who goes first
+if heroInit >= enemyInit:
+    attacker = (partyDict[ "Astarion" ])
+    defender = (enemyDict[ "Goblin" ])
+else:
+    attacker = (enemyDict[ "Goblin" ])
+    defender = (partyDict[ "Astarion" ])
 
-if m > enr:
-    print("You go first")
-elif m < enr:
-    print("Enemy goes first")
 
 # 2. Rolling to attack. This is determined by rolling a 20-sided die (d20) and adding their
 # attack modifier. The attack hits if it matches or is higher than the target's Armor Class (AC).
@@ -112,22 +110,62 @@ elif m < enr:
 # the character deals double damage. If the d20 rolled to attack is an unmodified ("natural") 1,
 # the attack automatically misses
 
-goal = "If you get 12 or above, you hit the enemy"
-print(goal)
+while (defender["HP"]) > 0 and (attacker["HP"]) > 0:
+
+    attackRoll = random.randint(1,20)
+    attackTotal = attackRoll + attacker["AtkMod"]
+
+    print("Attack Roll:", attackTotal)
+
+    if attackRoll == 1:
+        print("Natural 1! Miss!")
+
+    elif attackRoll == 20:
+        damage = attacker["Damage"] * 2
+        defender["HP"] -= damage
+        print("Critical Hit! Double Damage:", damage)
+
+    elif attackTotal >= defender["AC"]:
+        damage = attacker["Damage"]
+        defender["HP"] -= damage
+        print("Hit! Damage:", damage)
+
+    else:
+        print("Miss!")
+
+    print("Astarion HP:", (partyDict["Astarion"]["HP"]))
+    print("Goblin HP:", (enemyDict["Goblin"]["HP"]))
+
+    if defender["HP"] <= 0:
+        break
+
+    attackRoll = random.randint(1, 20)
+    attackTotal = attackRoll + defender["AtkMod"]
 
 
-yes_no = input("Do you want to roll? (y/n):")
+    print("Attack Roll:", attackTotal)
 
-hero_total_attack = d20 + (partyDict[ "Astarion" ][ "AtkMod"])
-print(hero_total_attack)
+    if attackRoll == 1:
+        print("Natural 1! Miss!")
 
-if yes_no == "y":
-    if d20 == 20:
-        print("You dealt double damage!")
-elif hero_total_attack == (enemyDict["Goblin"]["AC"]) or hero_total_attack > (enemyDict["Goblin"]["AC"]):
-    print("You hit him!")
-elif d20 == 1:
-    print("You missed!")
+    elif attackRoll == 20:
+        damage = defender["Damage"] * 2
+        attacker["HP"] -= damage
+        print("Critical Hit! Double Damage:", damage)
+
+    elif attackTotal >= attacker["AC"]:
+        damage = defender["Damage"]
+        attacker["HP"] -= damage
+        print("Hit! Damage:", damage)
+
+    else:
+        print("Miss!")
+
+    print("Astarion HP:", (partyDict["Astarion"]["HP"]))
+    print("Goblin HP:", (enemyDict["Goblin"]["HP"]))
+
+    if attacker["HP"] <= 0:
+        break
 
 # 3. If the attack hits, roll damage and subtract it from the target's hit points.
 
